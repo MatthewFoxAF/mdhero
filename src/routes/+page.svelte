@@ -8,12 +8,13 @@
   import { startFileWatcher } from "$lib/tauri/watcher";
   import { themeMode, cycleTheme } from "$lib/stores/theme";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-  import { tocVisible, tocEntries } from "$lib/stores/toc";
+  import { tocEntries } from "$lib/stores/toc";
+  import { sidebarStore } from "$lib/stores/sidebar";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import MarkdownRenderer from "$lib/components/MarkdownRenderer.svelte";
   import DropZone from "$lib/components/DropZone.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
-  import TableOfContents from "$lib/components/TableOfContents.svelte";
+  import Sidebar from "$lib/components/Sidebar.svelte";
   import TabBar from "$lib/components/TabBar.svelte";
   import SearchOverlay from "$lib/components/SearchOverlay.svelte";
   import PasteModal from "$lib/components/PasteModal.svelte";
@@ -343,6 +344,27 @@
       return;
     }
 
+    // Cmd/Ctrl+B — toggle sidebar
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === "b" || e.key === "B")) {
+      e.preventDefault();
+      sidebarStore.toggle();
+      return;
+    }
+
+    // Cmd/Ctrl+Shift+E — focus Files pane
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "e" || e.key === "E")) {
+      e.preventDefault();
+      sidebarStore.setPane("files");
+      return;
+    }
+
+    // Cmd/Ctrl+Shift+O — focus Outline pane
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "o" || e.key === "O")) {
+      e.preventDefault();
+      if ($tocEntries.length > 0) sidebarStore.setPane("outline");
+      return;
+    }
+
     // Escape — close panels
     if (e.key === "Escape") {
       if (zenMode) { zenMode = false; return; }
@@ -433,7 +455,6 @@
         loading: false,
         error: null,
       });
-      tocVisible.set(false);
       tocEntries.set([]);
       getCurrentWindow().setTitle("MDHero").catch(() => {});
       return;
@@ -492,7 +513,7 @@
   {/if}
   <DropZone />
   {#if !zenMode && !activeTab?.isEditing}
-    <TableOfContents />
+    <Sidebar />
   {/if}
   <SearchOverlay bind:visible={searchVisible} />
   <PasteModal bind:visible={pasteVisible} defaultMode={pasteDefaultMode} />

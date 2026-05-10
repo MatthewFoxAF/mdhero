@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { settings, fontFamilyMap } from "$lib/stores/settings";
-  import { tocEntries, activeHeadingId, extractToc, tocVisible, isObserverPaused } from "$lib/stores/toc";
+  import { tocEntries, activeHeadingId, extractToc, isObserverPaused } from "$lib/stores/toc";
+  import { sidebarStore } from "$lib/stores/sidebar";
   import mermaid from "mermaid";
 
   let {
@@ -229,8 +230,9 @@
 <article
   bind:this={articleEl}
   class="md-content prose prose-slate dark:prose-invert max-w-none mx-auto px-8 py-8 transition-all"
-  class:toc-offset={$tocVisible && $tocEntries.length > 0}
+  class:toc-offset={$sidebarStore.visible}
   style="
+    --sidebar-w: {$sidebarStore.width}px;
     max-width: {$settings.maxWidth}px;
     font-size: {$settings.fontSize}px;
     line-height: {$settings.lineHeight};
@@ -265,7 +267,7 @@
   }
 
   .toc-offset {
-    margin-left: 240px;
+    margin-left: var(--sidebar-w, 260px);
   }
 
   /* Typography refinement */

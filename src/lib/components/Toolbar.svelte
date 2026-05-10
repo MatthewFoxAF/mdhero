@@ -1,7 +1,8 @@
 <script lang="ts">
   import { document } from "../stores/document";
   import { themeMode, cycleTheme } from "../stores/theme";
-  import { tocVisible, tocEntries, toggleToc, activeHeadingId } from "../stores/toc";
+  import { tocEntries, activeHeadingId } from "../stores/toc";
+  import { sidebarStore } from "../stores/sidebar";
   import { openFileDialog } from "../tauri/files";
   import { copyAsRichText, copyAsMarkdown } from "../utils/clipboard";
   import ReaderControls from "./ReaderControls.svelte";
@@ -122,9 +123,20 @@
 
   <div class="toolbar-right">
     <button
-      onclick={toggleToc}
+      onclick={() => sidebarStore.togglePane('files')}
       class="btn btn-icon"
-      class:active={$tocVisible}
+      class:active={$sidebarStore.visible && $sidebarStore.pane === 'files'}
+      title="File explorer (Cmd+B)"
+    >
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 4.5L4.5 2H8l1 1.5h5V13H2z"/>
+      </svg>
+    </button>
+
+    <button
+      onclick={() => sidebarStore.togglePane('outline')}
+      class="btn btn-icon"
+      class:active={$sidebarStore.visible && $sidebarStore.pane === 'outline'}
       disabled={!$document.renderedHtml || $tocEntries.length === 0 || isEditing}
       title={!$document.renderedHtml
         ? 'Table of Contents (open a file first)'

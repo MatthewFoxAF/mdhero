@@ -1,7 +1,6 @@
 <script lang="ts">
   import { invoke } from "@tauri-apps/api/core";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import { openFileDialog, openFile } from "../tauri/files";
+  import { openFileDialog, openFile, openFolder, openFolderDialog } from "../tauri/files";
   import { recentFiles, clearRecentFiles } from "../stores/recents";
   import { pinnedFolders } from "../stores/pinned";
   import { settings } from "../stores/settings";
@@ -53,16 +52,12 @@
     }
   });
 
-  async function addPinnedFolder() {
-    try {
-      const selected = await open({ directory: true, multiple: false });
-      if (selected && typeof selected === "string") {
-        pinnedFolders.add(selected);
-        invoke<MdFile[]>("list_folder_md_files", { folder: selected }).then((files) => {
-          folderFiles = { ...folderFiles, [selected]: files };
-        }).catch(() => {});
-      }
-    } catch {}
+  async function handleOpenFolder() {
+    await openFolderDialog();
+  }
+
+  function openPinnedFolder(folder: string) {
+    openFolder(folder);
   }
 
   function removePinnedFolder(e: MouseEvent, path: string) {
@@ -127,9 +122,9 @@
       <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="5.5"/><ellipse cx="7.5" cy="7.5" rx="2.5" ry="5.5"/><line x1="2" y1="7.5" x2="13" y2="7.5"/></svg>
       Open URL
     </button>
-    <button class="qa-btn" onclick={addPinnedFolder}>
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="7.5" y1="3" x2="7.5" y2="12"/><line x1="3" y1="7.5" x2="12" y2="7.5"/></svg>
-      Pin Folder
+    <button class="qa-btn" onclick={handleOpenFolder}>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.5l3-2.5h4l1 1.5h4.5v8H1.5V4.5z"/></svg>
+      Open Folder
     </button>
   </div>
 

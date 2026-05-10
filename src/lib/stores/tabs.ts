@@ -169,6 +169,46 @@ function createTabStore() {
     );
   }
 
+  /**
+   * Replace the active tab's contents in place (same tab id, no flicker).
+   * Returns false and does nothing if there is no replaceable active tab
+   * (e.g. home tab, or no tab at all). The caller is responsible for the
+   * dirty-tab confirmation prompt before invoking this.
+   */
+  function replaceActiveTabContent(
+    filePath: string,
+    fileName: string,
+    content: string,
+    renderedHtml: string,
+    frontmatter?: Record<string, unknown> | null,
+    wordCount?: number
+  ): boolean {
+    const id = get(activeTabId);
+    if (!id || id === HOME_TAB_ID) return false;
+
+    saveScrollPosition();
+    tabs.update((ts) =>
+      ts.map((t) => {
+        if (t.id !== id) return t;
+        return {
+          ...t,
+          filePath,
+          fileName,
+          content,
+          renderedHtml,
+          frontmatter: frontmatter ?? null,
+          wordCount: wordCount ?? 0,
+          scrollTop: 0,
+          isEditing: false,
+          editContent: content,
+          dirty: false,
+          lastSavedAt: 0,
+        };
+      })
+    );
+    return true;
+  }
+
   function markSaved(id: string) {
     tabs.update((ts) =>
       ts.map((t) => {
@@ -198,6 +238,7 @@ function createTabStore() {
     markSaved,
     getLastSavedAt,
     saveScrollPosition,
+    replaceActiveTabContent,
   };
 }
 
